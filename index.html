@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LARA</title>
+    <link rel="stylesheet" href="css/estilopor.css">
+    <style>
+        /* Efecto de transición de la página */
+        body {
+            opacity: 1;
+            transition: opacity 1s ease; /* Duración de 1s */
+        }
+        body.fade-out {
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <h2 data-text="LARA">LARA</h2>
+    <div class="box">
+        <h1>Escala de valoración/autovaloración para la humanización del cuidado</h1>
+    </div>
+
+    <!-- Toggle -->
+    <div id="toggle">
+        <i class="indicator"></i>
+    </div>
+    
+    <script>
+        const toggle = document.getElementById('toggle');
+
+        toggle.addEventListener("click", function () {
+            toggle.classList.toggle('active');
+
+            if (toggle.classList.contains("active")) {
+                // Aplica clase de desvanecido
+                document.body.classList.add("fade-out");
+                
+                // Espera la animación y luego redirige
+                setTimeout(() => {
+                    window.location.href = "menu.html";
+                }, 1000); // mismo tiempo que el transition (1s)
+            }
+        });
+    </script>
+</body>
+</html>

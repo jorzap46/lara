@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluación de Indicadores</title>
+  <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f9fa;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      text-align: center;
+      padding: 1rem;
+      background-color: #00B8CB;
+      color: #fff;
+    }
+    .container {
+      padding: 1rem;      
+    }
+    .category {
+      margin-bottom: 2rem;
+       background-color: #e6fafd;
+      border-radius: 10px;
+      padding: 1rem;
+      box-shadow: 0 0 8px rgba(0, 184, 203, 0.2);
+
+    }
+    .indicator {
+      margin: 0.5rem 0;
+      
+    }
+    .indicator label {
+      margin-right: 1rem;
+     
+    }
+    .pagination {
+      text-align: center;
+      margin: 1rem 0;
+    }
+    .pagination button {
+      background-color: #00B8CB;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      margin: 0 0.5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .summary {
+      margin: 2rem auto;
+      max-width: 700px;
+      padding: 1rem;
+      background-color: #1a1a1a;
+      border-radius: 10px;
+      color: #333;
+    }
+    .summary h3 {
+      margin-top: 1.5rem;
+    }
+    canvas.summary-chart {
+      max-width: 300px;
+      margin-top: 1rem;
+      color: white;
+    }
+    .show-summary-btn {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+    .show-summary-btn button {
+      background-color: #2196f3;
+      color: white;
+      padding: 0.5rem 1.5rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .form-section {
+      max-width: 420px;
+      margin: 2rem auto;
+      padding: 1rem;
+      /*background-color: #1a1a1a;*/
+      background-color: #00B8CB;
+      border-radius: 10px;
+    }
+    
+    .form-section input {
+      width: 95%;      
+    }
+    .form-section select {
+      width: 98%;      
+    }
+    .form-section input, .form-section select {
+      
+      padding: 0.5rem;
+      margin: 0.5rem 0;
+      border-radius: 5px;
+      border: none;
+    }
+    .form-section button {
+      width: 100%;
+      padding: 0.5rem;
+      /*background-color: #4caf50;*/
+      background-color:blueviolet;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    p 
+    {
+      color: white;
+    }
+    h2,h3
+    {
+      color:white;
+      text-decoration: underline;
+    }
+    h4
+    {
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Evaluación de Indicadores Humanizados</h1>
+  </header>
+
+  <div class="form-section" id="user-form">
+    
+    <h2>Datos del Evaluador</h2>
+
+    <input type="text" id="nombresE" placeholder="Nombres" required />
+    <input type="text" id="apellidosE" placeholder="Apellidos" required />
+    <h2>Datos del Evaluado</h2>
+    <input type="text" id="nombres" placeholder="Nombres" required />
+    <input type="text" id="apellidos" placeholder="Apellidos" required />
+    <select id="sexo" required>
+      <option value="">Seleccione sexo</option>
+      <option value="Masculino">Masculino</option>
+      <option value="Femenino">Femenino</option>
+    </select>
+    <input type="text" id="ciclo" placeholder="Ciclo qu cursa" required />
+    <input type="date" id="fecha" placeholder="Fecha de Evaluación" required />
+    <button onclick="startEvaluation()">Iniciar Evaluación</button><hr>
+    <!--<button onclick="terminar();">Terminar</button>-->
+  </div>
+
+  <div class="container" id="form-container" style="display:none;"></div>
+  <div class="pagination" id="pagination" style="display:none;">
+    <button onclick="prevPage()">Anterior</button>
+    <span id="page-indicator"></span>
+    <button onclick="nextPage()">Siguiente</button>
+  </div>
+  <div class="show-summary-btn" id="summary-btn" style="display:none;">
+    <button onclick="showSummary()">Ver Estadísticas</button>
+  </div>
+
+  <div class="show-summary-btn">
+    <button onclick="terminar();"> <i class="fas fa-circle-xmark"></i> Terminar</button>    
+  </div>
+  <div class="summary" id="summary" style="display:none">
+    <h2>Resumen Final</h2>
+    <div id="summary-details"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const indicadores = {
+      SENSIBILIDAD: ["Demuestra afectividad", "Trata con cortesía","Expresa ternura"],
+      SEGURIDAD: ["Brinda un ambiente seguro y de confianza", "Brinda apoyo emocional", "Practica la escucha activa", "Demuestra sentimiento de Protección","Establece un trato respetuoso","Respeta la autonomía del paciente","Acompaña en la manifestación de prácticas religiosas","Obtiene el consentimiento informado respetando la autonomía de las personas","Aplica medidas de bioseguridad para prevenir errores en la medicación","Gestiona la presencia del guía espiritual"],
+      COMUNICACIÓN: ["Inicia de la interacción con su presentación", "Trata a las personas por su nombre y en tono suave", "Utiliza el saludo verbal y cordial", "Realiza el saludo no verbal y acogedor", "Brinda acompañamiento presencial", "Mantiene contacto visual", "Practica la escucha activa", "Escucha sin interrupciones", "Respeta los silencios del paciente", "Orienta a las personas al ingreso al servicio","Ofrece información clara y precisa de acuerdo al nivel cultural","Sabe comunicar","El lenguaje es de acuerdo al nivel cultural","Valida las emociones del paciente y familia","Utiliza la comunicación asertiva"],
+      RESPETO: ["Muestra atención y respeto durante la interrelación", "Respeta el espacio personal del paciente", "Es apoyo en momento Vida- muerte", "Brinda trato equitativo y respetuoso"],
+      EMPATÍA: ["Reconoce y valida las necesidades espirituales del paciente sin imponer creencias personales ", "Se coloca en lugar del otro", "Tiene capacidad de comprender sentimientos", "Muestra comprensión","Es sensible frente al sufrimiento"],
+      COMPASIÓN: ["Acompaña en momentos difíciles", "Muestra disponibilidad para aliviar a la persona", "Brinda palabras de aliento y confianza", "Demuestra ternura","Manifiesta respeto profundo por los derechos del paciente","Permanece junto al paciente en momentos difíciles"],
+      PACIENCIA: ["Respeta los silencios del paciente", "Cuida sin prisas", "Demuestra cercanía", "Tolera los cambios emocionales del paciente"],
+      COMPROMISO: ["Muestra interés", "Motiva al autocuidado","Practica la confidencialidad","Motiva la esperanza","Muestra disposición para el cuidado"],
+      COMPRENSIÓN: ["Comprende el sufrimiento", "Reconoce los estados de ánimo del paciente", "Motiva  para la trascendencia"],
+      ACEPTACIÓN: ["Cuida sin ninguna distinción", "Acepta las manifestaciones religiosas de los pacientes", "Usa el toque terapéutico", "Evita juicios y fortalece la confianza terapéutica"],
+      ASERTIVIDAD: ["Es un elemento terapéutico", "Muestra firmeza en decisiones"],
+      DIGNIDAD: ["Llama por su nombre a la persona", "Respeta la dignidad de la persona en todo momento"],
+      ESTÉTICA: ["Muestra coherencia en la comunicación verbal y no verbal", "Cuida con arte el bienestar y confort", "Demuestra secuencia y armonía en sus acciones","Promueve ambientes de relajación","Gestiona espacios adaptados a cada grupo etáreo"]
+    };
+
+    let page = 0;
+    const categorias = Object.keys(indicadores);
+    let datosPersona = {};
+
+    function startEvaluation() {
+      //datos de evaluador
+      localStorage.clear();
+      const nomE=document.getElementById("nombresE").value.trim();
+      const apeE=document.getElementById("apellidosE").value.trim();
+      //datos de evaluado
+      const nombres = document.getElementById("nombres").value.trim();
+      const apellidos = document.getElementById("apellidos").value.trim();
+      const sexo = document.getElementById("sexo").value;
+      const ciclo=document.getElementById("ciclo").value.trim();
+      const fecha=document.getElementById("fecha").value;
+
+      if (!nomE || !apeE || !nombres || !apellidos || !sexo || !ciclo || !fecha) {
+        alert("Por favor complete todos los campos.");
+        return;
+      }
+      datosPersona = { nomE,apeE,nombres, apellidos, sexo,ciclo,fecha };
+
+      document.getElementById("user-form").style.display = "none";
+      document.getElementById("form-container").style.display = "block";
+      document.getElementById("pagination").style.display = "block";
+      document.getElementById("summary-btn").style.display = "flex";
+
+      renderPage();
+    }
+
+    function saveResponse(category, indicator, value) {
+      let data = JSON.parse(localStorage.getItem('evaluacion') || '{}');
+      if (!data[category]) data[category] = {};
+      data[category][indicator] = value;
+      localStorage.setItem('evaluacion', JSON.stringify(data));
+    }
+
+    function renderPage() {
+      const container = document.getElementById("form-container");
+      if (!categorias[page] || !indicadores[categorias[page]]) {
+        container.innerHTML = "<p>Error al cargar la categoría. Por favor, reinicie la evaluación.</p>";
+        return;
+      }
+      const currentCategory = categorias[page];
+      const items = indicadores[currentCategory];
+      container.innerHTML = `<div class="category"><h4>${currentCategory}</h2>${items
+        .map(ind => {
+          const name = `${currentCategory}-${ind}`;
+          return `<div class="indicator"><strong>${ind}</strong><br>
+            <label><input type="radio" name="${name}" value="Logrado" onchange="saveResponse('${currentCategory}', '${ind}', this.value)"> Logrado</label>
+            <label><input type="radio" name="${name}" value="En Proceso" onchange="saveResponse('${currentCategory}', '${ind}', this.value)"> En Proceso</label>
+            <label><input type="radio" name="${name}" value="No Logrado" onchange="saveResponse('${currentCategory}', '${ind}', this.value)"> No Logrado</label>
+          </div>`;
+        }).join("")}</div>`;
+
+      document.getElementById("page-indicator").textContent = `Página ${page + 1} de ${categorias.length}`;
+    }
+
+    function nextPage() {
+      const currentCategory = categorias[page];
+      const inputs = document.querySelectorAll(`.category input[type="radio"]`);
+      const grouped = {};
+      inputs.forEach(input => {
+        if (!grouped[input.name]) grouped[input.name] = [];
+        grouped[input.name].push(input);
+      });
+      const allResponded = Object.values(grouped).every(group => group.some(input => input.checked));
+      if (!allResponded) {
+        alert("Por favor, responde todas las preguntas antes de continuar.");
+        return;
+      }
+      if (page < categorias.length - 1) {
+        page++;
+        renderPage();
+      }
+    }
+    function prevPage() {
+      if (page > 0) {
+        page--;
+        renderPage();
+      }
+    }
+
+    function showSummary() {
+      const data = JSON.parse(localStorage.getItem("evaluacion") || '{}');
+      const summaryContainer = document.getElementById("summary");
+      const summaryDetails = document.getElementById("summary-details");
+      summaryDetails.innerHTML = '';
+
+      let totalPuntos = 0;
+      //variables
+      let ptlg=0;
+      let ptep=0;
+      let ptnl=0;
+      Object.keys(indicadores).forEach(cat => 
+      {
+        const respuestas = data[cat] || {};
+        for (let ind of indicadores[cat]) 
+        {
+          const val = respuestas[ind];
+          if (val === "Logrado")
+          {
+            totalPuntos += 3;
+            ptlg+=3;
+          } 
+          else if (val === "En Proceso")
+          {
+            totalPuntos += 2;
+            ptep+=2;
+          } 
+          else if (val === "No Logrado")
+          {
+            totalPuntos += 1;
+            ptnl+=1;
+          } 
+        }
+      });
+
+      let resultadoTexto = "";
+      if (totalPuntos >= 68 && totalPuntos <= 113) {
+        resultadoTexto = "NO HA INICIADO AÚN UNA RELACIÓN DE AYUDA";
+      } else if (totalPuntos >= 114 && totalPuntos <= 159) {
+        resultadoTexto = "RELACIÓN DE AYUDA EN PROCESO";
+      } else if (totalPuntos >= 160 && totalPuntos <= 204) {
+        resultadoTexto = "RELACIÓN DE AYUDA ESTABLECIDA";
+      }
+
+      summaryDetails.innerHTML = `
+        <p><strong>Fecha de Evaluación:</strong> ${datosPersona.fecha}</p>
+        <p><strong>Docente Evaluador:</strong> ${datosPersona.nomE} ${datosPersona.apeE}</p>
+        <p><strong>Estudiante Evaluado:</strong> ${datosPersona.nombres} ${datosPersona.apellidos} (${datosPersona.sexo})</p>
+        <p><strong>Ciclo:</strong> ${datosPersona.ciclo}</p>
+        <h3>Puntaje Total: ${totalPuntos}</h3>
+        <p><strong>Resultado:</strong> ${resultadoTexto}</p>
+        <p><strong>Logrado:</strong> ${ptlg}</p>
+        <p><strong>En Proceso:</strong> ${ptep}</p>
+        <p><strong>No Logrado:</strong> ${ptnl}</p>
+        <canvas id="resultadoChart" class="summary-chart"></canvas>
+      `;
+
+      setTimeout(() => {
+        const ctx = document.getElementById("resultadoChart").getContext("2d");
+        new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: ["No Iniciado", "En Proceso", "Establecida"],
+            datasets: [{
+              label: 'Puntaje Total',
+              data: [
+                totalPuntos >= 60 && totalPuntos <= 100 ? totalPuntos : ptnl,
+                totalPuntos >= 101 && totalPuntos <= 140 ? totalPuntos : ptep,
+                totalPuntos >= 141 ? totalPuntos : ptlg
+              ],
+              backgroundColor: [
+                totalPuntos <= 100 ? '#f44336' : '#555',
+                totalPuntos > 100 && totalPuntos <= 140 ? '#ff9800' : '#555',
+                totalPuntos > 140 ? '#4caf50' : '#555'
+              ]
+            }]
+          },
+          options: {
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 180,
+                ticks: { color: "#fff" }
+              },
+              x: {
+                ticks: { color: "#fff" }
+              }
+            },
+            plugins: {
+              legend: {
+                labels: { color: "#fff" }
+              }
+            }
+          }
+        });
+      }, 100);
+
+      summaryContainer.style.display = 'block';      
+    }
+     function terminar()
+    {
+      window.location='index.html';
+    }
+  </script>
+</body>
+</html>
